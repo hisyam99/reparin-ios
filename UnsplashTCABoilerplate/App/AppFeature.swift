@@ -17,7 +17,7 @@ struct AppFeature {
 
     enum Tab: Hashable {
         case dashboard
-        case products
+        case services
     }
 
     var body: some Reducer<State, Action> {

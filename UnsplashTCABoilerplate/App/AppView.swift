@@ -29,9 +29,9 @@ struct AppView: View {
                 )
             )
             .tabItem {
-                Label("Products", systemImage: "bag")
+                Label("Services", systemImage: "wrench.and.screwdriver")
             }
-            .tag(AppFeature.Tab.products)
+            .tag(AppFeature.Tab.services)
         }
     }
 }

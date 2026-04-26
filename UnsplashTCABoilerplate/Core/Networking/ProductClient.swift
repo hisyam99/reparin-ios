@@ -2,21 +2,122 @@ import ComposableArchitecture
 import Foundation
 @preconcurrency import Moya
 
+final class AuthTokenStore: @unchecked Sendable {
+    static let shared = AuthTokenStore()
+    private let key = "marketplace.auth.token"
+    private let lock = NSLock()
+
+    var token: String? {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return UserDefaults.standard.string(forKey: key)
+        }
+        set {
+            lock.lock()
+            defer { lock.unlock() }
+            UserDefaults.standard.set(newValue, forKey: key)
+        }
+    }
+}
+
 struct ProductClient {
-    var fetchProducts: @MainActor @Sendable (_ page: Int, _ limit: Int) async throws -> [Product]
+    var register: @MainActor @Sendable (_ name: String, _ email: String, _ password: String) async throws -> AppUser
+    var login: @MainActor @Sendable (_ email: String, _ password: String) async throws -> AppUser
+    var logout: @MainActor @Sendable () -> Void
+    var me: @MainActor @Sendable () async throws -> AppUser
+    var fetchCategories: @MainActor @Sendable () async throws -> [CategoryItem]
+    var fetchProviders: @MainActor @Sendable () async throws -> [ProviderItem]
+    var fetchProducts: @MainActor @Sendable (_ query: String?, _ categoryID: String?, _ city: String?) async throws -> [Product]
+    var fetchProductDetail: @MainActor @Sendable (_ id: String) async throws -> Product
+    var fetchBookings: @MainActor @Sendable () async throws -> [BookingItem]
+    var createBooking: @MainActor @Sendable (_ serviceID: String, _ scheduledAtISO8601: String, _ customerNote: String?) async throws -> BookingItem
+    var fetchReviews: @MainActor @Sendable (_ serviceID: String?) async throws -> [ReviewItem]
 }
 
 extension ProductClient: DependencyKey {
     static let liveValue: ProductClient = {
+        let tokenStore = AuthTokenStore.shared
         let provider = MoyaProvider<ProductListAPI>(
-            plugins: [NetworkLoggerPlugin(configuration: .init(logOptions: .verbose))]
+            plugins: [
+                AccessTokenPlugin { _ in tokenStore.token ?? "" },
+                NetworkLoggerPlugin(configuration: .init(logOptions: .verbose))
+            ]
         )
         let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .useDefaultKeys
 
-        return ProductClient { page, limit in
-            let response = try await provider.asyncRequest(.getProducts(page: page, limit: limit))
-            return try decoder.decode([Product].self, from: response.data)
+        func ensureSuccess(_ response: Response) throws {
+            guard (200..<300).contains(response.statusCode) else {
+                if response.statusCode == 401 {
+                    throw ProductError.unauthorized
+                }
+                let body = String(data: response.data, encoding: .utf8) ?? "Unknown error"
+                throw ProductError.networkError("HTTP \(response.statusCode): \(body)")
+            }
         }
+
+        return ProductClient(
+            register: { name, email, password in
+                let response = try await provider.asyncRequest(.register(name: name, email: email, password: password))
+                try ensureSuccess(response)
+                let auth = try decoder.decode(AuthResult.self, from: response.data)
+                tokenStore.token = auth.token
+                return auth.user
+            },
+            login: { email, password in
+                let response = try await provider.asyncRequest(.login(email: email, password: password))
+                try ensureSuccess(response)
+                let auth = try decoder.decode(AuthResult.self, from: response.data)
+                tokenStore.token = auth.token
+                return auth.user
+            },
+            logout: {
+                tokenStore.token = nil
+            },
+            me: {
+                let response = try await provider.asyncRequest(.me)
+                try ensureSuccess(response)
+                return try decoder.decode(AppUser.self, from: response.data)
+            },
+            fetchCategories: {
+                let response = try await provider.asyncRequest(.getCategories)
+                try ensureSuccess(response)
+                return try decoder.decode([CategoryItem].self, from: response.data)
+            },
+            fetchProviders: {
+                let response = try await provider.asyncRequest(.getProviders)
+                try ensureSuccess(response)
+                return try decoder.decode([ProviderItem].self, from: response.data)
+            },
+            fetchProducts: { query, categoryID, city in
+                let response = try await provider.asyncRequest(.getProducts(query: query, categoryID: categoryID, city: city))
+                try ensureSuccess(response)
+                return try decoder.decode([Product].self, from: response.data)
+            },
+            fetchProductDetail: { id in
+                let response = try await provider.asyncRequest(.getProductDetail(id: id))
+                try ensureSuccess(response)
+                return try decoder.decode(Product.self, from: response.data)
+            },
+            fetchBookings: {
+                let response = try await provider.asyncRequest(.getBookings)
+                try ensureSuccess(response)
+                return try decoder.decode([BookingItem].self, from: response.data)
+            },
+            createBooking: { serviceID, scheduledAtISO8601, customerNote in
+                let response = try await provider.asyncRequest(
+                    .createBooking(serviceID: serviceID, scheduledAtISO8601: scheduledAtISO8601, customerNote: customerNote)
+                )
+                try ensureSuccess(response)
+                return try decoder.decode(BookingItem.self, from: response.data)
+            },
+            fetchReviews: { serviceID in
+                let response = try await provider.asyncRequest(.getReviews(serviceID: serviceID))
+                try ensureSuccess(response)
+                return try decoder.decode([ReviewItem].self, from: response.data)
+            }
+        )
     }()
 }
 
