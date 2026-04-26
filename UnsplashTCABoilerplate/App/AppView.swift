@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AppView: View {
     let store: StoreOf<AppFeature>
+    var enableAutoLoad: Bool = true
 
     var body: some View {
         TabView(
@@ -15,7 +16,8 @@ struct AppView: View {
                 store: store.scope(
                     state: \.home,
                     action: \.home
-                )
+                ),
+                enableAutoLoad: enableAutoLoad
             )
             .tabItem {
                 Label("Home", systemImage: "house")
@@ -26,7 +28,8 @@ struct AppView: View {
                 store: store.scope(
                     state: \.services,
                     action: \.services
-                )
+                ),
+                enableAutoLoad: enableAutoLoad
             )
             .tabItem {
                 Label("Services", systemImage: "wrench.and.screwdriver")
@@ -37,7 +40,8 @@ struct AppView: View {
                 store: store.scope(
                     state: \.bookings,
                     action: \.bookings
-                )
+                ),
+                enableAutoLoad: enableAutoLoad
             )
             .tabItem {
                 Label("Bookings", systemImage: "calendar.badge.clock")
@@ -48,7 +52,8 @@ struct AppView: View {
                 store: store.scope(
                     state: \.account,
                     action: \.account
-                )
+                ),
+                enableAutoLoad: enableAutoLoad
             )
             .tabItem {
                 Label("Account", systemImage: "person.crop.circle")
@@ -56,4 +61,11 @@ struct AppView: View {
             .tag(AppFeature.Tab.account)
         }
     }
+}
+
+#Preview("App - Main Tabs") {
+    let store = Store(initialState: AppFeature.State()) {
+        AppFeature()
+    }
+    return AppView(store: store, enableAutoLoad: false)
 }

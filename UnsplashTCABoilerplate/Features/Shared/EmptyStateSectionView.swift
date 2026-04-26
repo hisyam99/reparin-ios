@@ -14,3 +14,14 @@ struct EmptyStateSectionView: View {
         .listRowSeparator(.hidden)
     }
 }
+
+#Preview("Empty State") {
+    List {
+        EmptyStateSectionView(
+            title: "Belum ada data",
+            systemImage: "tray",
+            description: "Data akan muncul setelah kamu menambahkan item."
+        )
+    }
+    .listStyle(.insetGrouped)
+}

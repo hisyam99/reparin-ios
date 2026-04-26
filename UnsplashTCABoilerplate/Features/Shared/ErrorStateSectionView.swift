@@ -20,3 +20,14 @@ struct ErrorStateSectionView: View {
         .listRowSeparator(.hidden)
     }
 }
+
+#Preview("Error State") {
+    List {
+        ErrorStateSectionView(
+            message: "Tidak dapat terhubung ke server.",
+            retryTitle: "Coba Lagi",
+            onRetry: {}
+        )
+    }
+    .listStyle(.plain)
+}

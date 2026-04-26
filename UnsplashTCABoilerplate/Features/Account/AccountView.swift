@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AccountView: View {
     let store: StoreOf<AccountFeature>
+    var enableAutoLoad: Bool = true
 
     var body: some View {
         NavigationStack {
@@ -55,7 +56,22 @@ struct AccountView: View {
                 }
             }
             .navigationTitle("Account")
-            .task { store.send(.onAppear) }
+            .task {
+                guard enableAutoLoad else { return }
+                store.send(.onAppear)
+            }
         }
     }
+}
+
+#Preview("Account - Logged In") {
+    var state = AccountFeature.State()
+    state.currentUser = PreviewFixtures.user
+    state.phase = .loaded
+    state.message = "Selamat datang, \(PreviewFixtures.user.name)."
+
+    let store = Store(initialState: state) {
+        AccountFeature()
+    }
+    return AccountView(store: store, enableAutoLoad: false)
 }

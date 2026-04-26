@@ -4,6 +4,7 @@ import SwiftUI
 
 struct DashboardView: View {
     let store: StoreOf<DashboardFeature>
+    var enableAutoLoad: Bool = true
 
     var body: some View {
         NavigationStack {
@@ -55,6 +56,7 @@ struct DashboardView: View {
             .navigationTitle("Dashboard")
             .listStyle(.insetGrouped)
             .task {
+                guard enableAutoLoad else { return }
                 store.send(.onAppear)
             }
         }
@@ -79,4 +81,17 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, AppSpacing.xxs)
     }
+}
+
+#Preview("Dashboard - Loaded") {
+    var state = DashboardFeature.State()
+    state.phase = .loaded
+    state.featuredProducts = [PreviewFixtures.service, PreviewFixtures.service2]
+    state.categories = PreviewFixtures.categories
+    state.providers = PreviewFixtures.providers
+
+    let store = Store(initialState: state) {
+        DashboardFeature()
+    }
+    return DashboardView(store: store, enableAutoLoad: false)
 }

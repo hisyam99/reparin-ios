@@ -10,3 +10,10 @@ struct LoadingSectionView: View {
         }
     }
 }
+
+#Preview("Loading Section") {
+    List {
+        LoadingSectionView(rows: 3)
+    }
+    .listStyle(.plain)
+}

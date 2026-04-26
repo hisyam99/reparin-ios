@@ -4,6 +4,7 @@ import SwiftUI
 
 struct ServiceDetailView: View {
     let store: StoreOf<ServiceDetailFeature>
+    var enableAutoLoad: Bool = true
 
     var body: some View {
         List {
@@ -81,7 +82,20 @@ struct ServiceDetailView: View {
         .navigationTitle("Detail Service")
         .navigationBarTitleDisplayMode(.inline)
         .task {
+            guard enableAutoLoad else { return }
             store.send(.onAppear)
         }
+    }
+}
+
+#Preview("Service Detail - Loaded") {
+    var state = ServiceDetailFeature.State(service: PreviewFixtures.service)
+    state.reviews = [PreviewFixtures.review]
+
+    let store = Store(initialState: state) {
+        ServiceDetailFeature()
+    }
+    return NavigationStack {
+        ServiceDetailView(store: store, enableAutoLoad: false)
     }
 }

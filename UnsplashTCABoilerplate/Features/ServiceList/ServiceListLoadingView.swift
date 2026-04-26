@@ -17,3 +17,10 @@ struct ServiceListLoadingView: View {
         .padding(.vertical, AppSpacing.xs)
     }
 }
+
+#Preview("Service List Skeleton") {
+    List {
+        ServiceListLoadingView()
+    }
+    .listStyle(.plain)
+}

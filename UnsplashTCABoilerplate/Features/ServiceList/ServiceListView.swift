@@ -4,6 +4,7 @@ import SwiftUI
 
 struct ServiceListView: View {
     let store: StoreOf<ServiceListFeature>
+    var enableAutoLoad: Bool = true
 
     var body: some View {
         NavigationStack {
@@ -112,6 +113,7 @@ struct ServiceListView: View {
             .navigationTitle("Cari Jasa Service")
             .listStyle(.plain)
             .task {
+                guard enableAutoLoad else { return }
                 if store.services.isEmpty {
                     store.send(.fetchServices)
                 }
@@ -138,4 +140,16 @@ struct ServiceListView: View {
             .foregroundStyle(isSelected ? .white : .primary)
             .clipShape(Capsule())
     }
+}
+
+#Preview("Service List - Loaded") {
+    var state = ServiceListFeature.State()
+    state.phase = .loaded
+    state.services = [PreviewFixtures.service, PreviewFixtures.service2]
+    state.categories = PreviewFixtures.categories
+
+    let store = Store(initialState: state) {
+        ServiceListFeature()
+    }
+    return ServiceListView(store: store, enableAutoLoad: false)
 }

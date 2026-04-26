@@ -3,6 +3,7 @@ import SwiftUI
 
 struct BookingsView: View {
     let store: StoreOf<BookingsFeature>
+    var enableAutoLoad: Bool = true
 
     var body: some View {
         NavigationStack {
@@ -42,8 +43,22 @@ struct BookingsView: View {
             }
             .listStyle(.plain)
             .navigationTitle("My Bookings")
-            .task { store.send(.onAppear) }
+            .task {
+                guard enableAutoLoad else { return }
+                store.send(.onAppear)
+            }
             .refreshable { await store.send(.refresh).finish() }
         }
     }
+}
+
+#Preview("Bookings - Loaded") {
+    var state = BookingsFeature.State()
+    state.phase = .loaded
+    state.items = [PreviewFixtures.booking]
+
+    let store = Store(initialState: state) {
+        BookingsFeature()
+    }
+    return BookingsView(store: store, enableAutoLoad: false)
 }
