@@ -1,6 +1,6 @@
 import Foundation
 
-struct Product: Equatable, Identifiable, Decodable, Hashable {
+struct Service: Equatable, Identifiable, Decodable, Hashable {
     let id: String
     let title: String
     let description: String
@@ -112,7 +112,7 @@ struct BookingItem: Equatable, Identifiable, Decodable, Hashable {
     let scheduledAt: String
     let customerNote: String?
     let quotedPrice: Double
-    let service: Product
+    let service: Service
 }
 
 struct ReviewItem: Equatable, Identifiable, Decodable, Hashable {
@@ -125,7 +125,7 @@ struct ReviewItem: Equatable, Identifiable, Decodable, Hashable {
     let createdAt: String?
 }
 
-enum ProductError: Error, Equatable, LocalizedError {
+enum ServiceError: Error, Equatable, LocalizedError {
     case networkError(String)
     case decodingError(String)
     case unauthorized

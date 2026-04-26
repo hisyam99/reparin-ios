@@ -9,10 +9,10 @@ enum ViewPhase: Equatable {
 }
 
 @Reducer
-struct ProductListFeature {
+struct ServiceListFeature {
     @ObservableState
     struct State: Equatable {
-        var products: [Product] = []
+        var services: [Service] = []
         var categories: [CategoryItem] = []
         var selectedCategoryID: String?
         var cityFilter: String = ""
@@ -22,21 +22,21 @@ struct ProductListFeature {
     }
 
     enum Action: Equatable {
-        case fetchProducts
+        case fetchServices
         case refresh
         case categorySelected(String?)
         case cityChanged(String)
         case searchChanged(String)
-        case productsResponse(Result<[Product], ProductError>)
-        case categoriesResponse(Result<[CategoryItem], ProductError>)
+        case servicesResponse(Result<[Service], ServiceError>)
+        case categoriesResponse(Result<[CategoryItem], ServiceError>)
     }
 
-    @Dependency(\.productClient) var productClient
+    @Dependency(\.marketplaceClient) var marketplaceClient
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
-            case .fetchProducts:
+            case .fetchServices:
                 guard !state.isRequestInFlight else { return .none }
                 state.isRequestInFlight = true
                 state.phase = .loading
@@ -47,29 +47,29 @@ struct ProductListFeature {
                     city = state.cityFilter
                 ] send in
                     do {
-                        async let products = productClient.fetchProducts(
+                        async let services = marketplaceClient.fetchServices(
                             query.isEmpty ? nil : query,
                             categoryID,
                             city.isEmpty ? nil : city
                         )
-                        async let categories = productClient.fetchCategories()
-                        await send(.productsResponse(.success(try products)))
+                        async let categories = marketplaceClient.fetchCategories()
+                        await send(.servicesResponse(.success(try services)))
                         await send(.categoriesResponse(.success(try categories)))
-                    } catch let error as ProductError {
-                        send(.productsResponse(.failure(error)))
+                    } catch let error as ServiceError {
+                        send(.servicesResponse(.failure(error)))
                     } catch {
-                        send(.productsResponse(.failure(.networkError("Gagal memuat service. Tarik ke bawah untuk refresh."))))
+                        send(.servicesResponse(.failure(.networkError("Gagal memuat service. Tarik ke bawah untuk refresh."))))
                     }
                 }
-                .cancellable(id: "ProductListFeature.fetchServices", cancelInFlight: true)
+                .cancellable(id: "ServiceListFeature.fetchServices", cancelInFlight: true)
 
-            case let .productsResponse(.success(products)):
+            case let .servicesResponse(.success(services)):
                 state.isRequestInFlight = false
                 state.phase = .loaded
-                state.products = products
+                state.services = services
                 return .none
 
-            case let .productsResponse(.failure(error)):
+            case let .servicesResponse(.failure(error)):
                 state.isRequestInFlight = false
                 state.phase = .failed(error.localizedDescription)
                 return .none
@@ -84,7 +84,7 @@ struct ProductListFeature {
 
             case let .categorySelected(categoryID):
                 state.selectedCategoryID = categoryID
-                return .send(.fetchProducts)
+                return .send(.fetchServices)
 
             case let .cityChanged(value):
                 state.cityFilter = value
@@ -96,8 +96,8 @@ struct ProductListFeature {
 
             case .refresh:
                 return .concatenate(
-                    .cancel(id: "ProductListFeature.fetchServices"),
-                    .send(.fetchProducts)
+                    .cancel(id: "ServiceListFeature.fetchServices"),
+                    .send(.fetchServices)
                 )
             }
         }

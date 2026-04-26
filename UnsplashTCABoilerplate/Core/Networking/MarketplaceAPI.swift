@@ -2,20 +2,20 @@ import Alamofire
 import Foundation
 @preconcurrency import Moya
 
-enum ProductListAPI {
+enum MarketplaceAPI {
     case register(name: String, email: String, password: String)
     case login(email: String, password: String)
     case me
     case getCategories
     case getProviders
-    case getProducts(query: String?, categoryID: String?, city: String?)
-    case getProductDetail(id: String)
+    case getServices(query: String?, categoryID: String?, city: String?)
+    case getServiceDetail(id: String)
     case getBookings
     case createBooking(serviceID: String, scheduledAtISO8601: String, customerNote: String?)
     case getReviews(serviceID: String?)
 }
 
-extension ProductListAPI: TargetType {
+extension MarketplaceAPI: TargetType {
     var baseURL: URL {
         URL(string: "http://127.0.0.1:8081")!
     }
@@ -32,9 +32,9 @@ extension ProductListAPI: TargetType {
             return "/api/v1/categories"
         case .getProviders:
             return "/api/v1/providers"
-        case .getProducts:
+        case .getServices:
             return "/api/v1/services"
-        case let .getProductDetail(id):
+        case let .getServiceDetail(id):
             return "/api/v1/services/\(id)"
         case .getBookings, .createBooking:
             return "/api/v1/bookings"
@@ -71,7 +71,7 @@ extension ProductListAPI: TargetType {
                 ],
                 encoding: JSONEncoding.default
             )
-        case let .getProducts(query, categoryID, city):
+        case let .getServices(query, categoryID, city):
             var params: [String: Any] = [:]
             if let query, !query.isEmpty { params["q"] = query }
             if let categoryID, !categoryID.isEmpty { params["categoryID"] = categoryID }
@@ -113,7 +113,7 @@ extension ProductListAPI: TargetType {
     }
 }
 
-extension ProductListAPI: AccessTokenAuthorizable {
+extension MarketplaceAPI: AccessTokenAuthorizable {
     var authorizationType: AuthorizationType? {
         switch self {
         case .me, .getBookings, .createBooking:

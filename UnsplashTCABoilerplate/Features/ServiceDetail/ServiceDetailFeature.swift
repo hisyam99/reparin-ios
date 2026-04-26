@@ -2,10 +2,10 @@ import ComposableArchitecture
 import Foundation
 
 @Reducer
-struct ProductDetailFeature {
+struct ServiceDetailFeature {
     @ObservableState
     struct State: Equatable {
-        var product: Product
+        var service: Service
         var reviews: [ReviewItem] = []
         var bookingDate: Date = Date().addingTimeInterval(86_400)
         var customerNote: String = ""
@@ -15,25 +15,25 @@ struct ProductDetailFeature {
 
     enum Action: Equatable {
         case onAppear
-        case reviewsResponse(Result<[ReviewItem], ProductError>)
+        case reviewsResponse(Result<[ReviewItem], ServiceError>)
         case bookingDateChanged(Date)
         case customerNoteChanged(String)
         case createBookingTapped
-        case bookingCreated(Result<BookingItem, ProductError>)
+        case bookingCreated(Result<BookingItem, ServiceError>)
     }
 
-    @Dependency(\.productClient) var productClient
+    @Dependency(\.marketplaceClient) var marketplaceClient
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
             case .onAppear:
                 state.isLoadingReviews = true
-                return .run { [serviceID = state.product.id] send in
+                return .run { [serviceID = state.service.id] send in
                     do {
-                        let reviews = try await productClient.fetchReviews(serviceID)
+                        let reviews = try await marketplaceClient.fetchReviews(serviceID)
                         await send(.reviewsResponse(.success(reviews)))
-                    } catch let error as ProductError {
+                    } catch let error as ServiceError {
                         await send(.reviewsResponse(.failure(error)))
                     } catch {
                         await send(.reviewsResponse(.failure(.networkError("Gagal memuat review."))))
@@ -60,13 +60,13 @@ struct ProductDetailFeature {
                 return .none
 
             case .createBookingTapped:
-                return .run { [id = state.product.id, bookingDate = state.bookingDate, note = state.customerNote] send in
+                return .run { [id = state.service.id, bookingDate = state.bookingDate, note = state.customerNote] send in
                     let formatter = ISO8601DateFormatter()
                     formatter.formatOptions = [.withInternetDateTime]
                     do {
-                        let booking = try await productClient.createBooking(id, formatter.string(from: bookingDate), note)
+                        let booking = try await marketplaceClient.createBooking(id, formatter.string(from: bookingDate), note)
                         await send(.bookingCreated(.success(booking)))
-                    } catch let error as ProductError {
+                    } catch let error as ServiceError {
                         await send(.bookingCreated(.failure(error)))
                     } catch {
                         await send(.bookingCreated(.failure(.networkError("Booking gagal dibuat."))))

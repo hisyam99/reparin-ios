@@ -2,13 +2,13 @@ import ComposableArchitecture
 import Kingfisher
 import SwiftUI
 
-struct ProductDetailView: View {
-    let store: StoreOf<ProductDetailFeature>
+struct ServiceDetailView: View {
+    let store: StoreOf<ServiceDetailFeature>
 
     var body: some View {
         List {
             Section {
-                KFImage(URL(string: store.product.imageURL))
+                KFImage(URL(string: store.service.imageURL))
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -16,14 +16,14 @@ struct ProductDetailView: View {
             }
 
             Section("Informasi Layanan") {
-                Text(store.product.title)
+                Text(store.service.title)
                     .font(.headline)
-                Text(store.product.description)
+                Text(store.service.description)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                LabeledContent("Estimasi", value: "\(store.product.estimatedHours) jam")
+                LabeledContent("Estimasi", value: "\(store.service.estimatedHours) jam")
                 LabeledContent("Harga Dasar") {
-                    Text(store.product.price, format: .currency(code: "IDR"))
+                    Text(store.service.price, format: .currency(code: "IDR"))
                 }
             }
 

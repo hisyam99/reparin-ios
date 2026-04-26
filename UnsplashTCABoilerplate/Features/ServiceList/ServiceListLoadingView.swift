@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ProductListLoadingView: View {
+struct ServiceListLoadingView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
             Rectangle()

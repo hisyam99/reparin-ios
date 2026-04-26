@@ -22,7 +22,7 @@ struct AppView: View {
             }
             .tag(AppFeature.Tab.home)
 
-            ProductListView(
+            ServiceListView(
                 store: store.scope(
                     state: \.services,
                     action: \.services

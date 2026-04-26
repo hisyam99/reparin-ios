@@ -9,7 +9,7 @@ struct BookingsView: View {
             List {
                 if store.phase == .loading {
                     ForEach(0..<3, id: \.self) { _ in
-                        ProductListLoadingView()
+                        ServiceListLoadingView()
                             .listRowSeparator(.hidden)
                     }
                 } else if store.items.isEmpty {

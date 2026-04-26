@@ -26,22 +26,22 @@ struct DashboardView: View {
                 Section("Featured Services") {
                     if store.phase == .loading {
                         ForEach(0..<2, id: \.self) { _ in
-                            ProductListLoadingView()
+                            ServiceListLoadingView()
                         }
                     } else {
-                        ForEach(store.featuredProducts) { product in
+                        ForEach(store.featuredProducts) { service in
                             HStack(spacing: AppSpacing.sm) {
-                                KFImage(URL(string: product.imageURL))
+                                KFImage(URL(string: service.imageURL))
                                     .resizable()
                                     .aspectRatio(contentMode: .fill)
                                     .frame(width: 72, height: 72)
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
 
                                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                                    Text(product.title)
+                                    Text(service.title)
                                         .font(.headline)
                                         .lineLimit(1)
-                                    Text(product.subtitle)
+                                    Text(service.subtitle)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(2)

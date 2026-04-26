@@ -6,7 +6,7 @@ struct AppFeature {
     struct State: Equatable {
         var selectedTab: Tab = .home
         var home = DashboardFeature.State()
-        var services = ProductListFeature.State()
+        var services = ServiceListFeature.State()
         var bookings = BookingsFeature.State()
         var account = AccountFeature.State()
     }
@@ -14,7 +14,7 @@ struct AppFeature {
     enum Action: Equatable {
         case selectTab(Tab)
         case home(DashboardFeature.Action)
-        case services(ProductListFeature.Action)
+        case services(ServiceListFeature.Action)
         case bookings(BookingsFeature.Action)
         case account(AccountFeature.Action)
     }
@@ -31,7 +31,7 @@ struct AppFeature {
             DashboardFeature()
         }
         Scope(state: \.services, action: \.services) {
-            ProductListFeature()
+            ServiceListFeature()
         }
         Scope(state: \.bookings, action: \.bookings) {
             BookingsFeature()

@@ -2,8 +2,8 @@ import ComposableArchitecture
 import Kingfisher
 import SwiftUI
 
-struct ProductListView: View {
-    let store: StoreOf<ProductListFeature>
+struct ServiceListView: View {
+    let store: StoreOf<ServiceListFeature>
 
     var body: some View {
         NavigationStack {
@@ -47,7 +47,7 @@ struct ProductListView: View {
                         .padding(.vertical, AppSpacing.xxs)
                     }
                     Button("Terapkan Filter") {
-                        store.send(.fetchProducts)
+                        store.send(.fetchServices)
                     }
                     .buttonStyle(.borderedProminent)
                 }
@@ -56,16 +56,16 @@ struct ProductListView: View {
                 case .idle, .loading:
                     Section {
                         ForEach(0..<5, id: \.self) { _ in
-                            ProductListLoadingView()
+                            ServiceListLoadingView()
                                 .listRowSeparator(.hidden)
                         }
                     }
                 case .loaded:
                     Section("Layanan Tersedia") {
-                        ForEach(store.products) { product in
-                            NavigationLink(value: product) {
+                        ForEach(store.services) { service in
+                            NavigationLink(value: service) {
                                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                                    KFImage(URL(string: product.imageURL))
+                                    KFImage(URL(string: service.imageURL))
                                         .setProcessor(DownsamplingImageProcessor(size: CGSize(width: 1024, height: 200)))
                                         .resizable()
                                         .fade(duration: 0.25)
@@ -82,17 +82,17 @@ struct ProductListView: View {
                                         .clipped()
                                         .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                                    Text(product.title)
+                                    Text(service.title)
                                         .font(.headline)
-                                    Text(product.subtitle)
+                                    Text(service.subtitle)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(2)
                                     HStack {
-                                        Text(product.price, format: .currency(code: "IDR"))
+                                        Text(service.price, format: .currency(code: "IDR"))
                                             .font(.subheadline.weight(.semibold))
                                         Spacer()
-                                        Label("\(product.estimatedHours) jam", systemImage: "clock")
+                                        Label("\(service.estimatedHours) jam", systemImage: "clock")
                                             .font(.footnote)
                                             .foregroundStyle(.secondary)
                                     }
@@ -111,7 +111,7 @@ struct ProductListView: View {
                                 .foregroundStyle(.red)
                                 .multilineTextAlignment(.center)
                             Button("Coba Lagi") {
-                                store.send(.fetchProducts)
+                                store.send(.fetchServices)
                             }
                             .buttonStyle(.borderedProminent)
                         }
@@ -124,17 +124,17 @@ struct ProductListView: View {
             .navigationTitle("Cari Jasa Service")
             .listStyle(.plain)
             .task {
-                if store.products.isEmpty {
-                    store.send(.fetchProducts)
+                if store.services.isEmpty {
+                    store.send(.fetchServices)
                 }
             }
             .refreshable {
                 await store.send(.refresh).finish()
             }
-            .navigationDestination(for: Product.self) { product in
-                ProductDetailView(
-                    store: Store(initialState: ProductDetailFeature.State(product: product)) {
-                        ProductDetailFeature()
+            .navigationDestination(for: Service.self) { service in
+                ServiceDetailView(
+                    store: Store(initialState: ServiceDetailFeature.State(service: service)) {
+                        ServiceDetailFeature()
                     }
                 )
             }

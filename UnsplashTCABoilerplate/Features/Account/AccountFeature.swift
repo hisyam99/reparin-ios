@@ -21,11 +21,11 @@ struct AccountFeature {
         case registerTapped
         case loginTapped
         case logoutTapped
-        case authResponse(Result<AppUser, ProductError>)
-        case meResponse(Result<AppUser, ProductError>)
+        case authResponse(Result<AppUser, ServiceError>)
+        case meResponse(Result<AppUser, ServiceError>)
     }
 
-    @Dependency(\.productClient) var productClient
+    @Dependency(\.marketplaceClient) var marketplaceClient
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
@@ -34,9 +34,9 @@ struct AccountFeature {
                 state.phase = .loading
                 return .run { send in
                     do {
-                        let me = try await productClient.me()
+                        let me = try await marketplaceClient.me()
                         await send(.meResponse(.success(me)))
-                    } catch let error as ProductError {
+                    } catch let error as ServiceError {
                         await send(.meResponse(.failure(error)))
                     } catch {
                         await send(.meResponse(.failure(.networkError("Belum login."))))
@@ -59,9 +59,9 @@ struct AccountFeature {
                 state.phase = .loading
                 return .run { [name = state.name, email = state.email, password = state.password] send in
                     do {
-                        let user = try await productClient.register(name, email, password)
+                        let user = try await marketplaceClient.register(name, email, password)
                         await send(.authResponse(.success(user)))
-                    } catch let error as ProductError {
+                    } catch let error as ServiceError {
                         await send(.authResponse(.failure(error)))
                     } catch {
                         await send(.authResponse(.failure(.networkError("Register gagal."))))
@@ -72,9 +72,9 @@ struct AccountFeature {
                 state.phase = .loading
                 return .run { [email = state.email, password = state.password] send in
                     do {
-                        let user = try await productClient.login(email, password)
+                        let user = try await marketplaceClient.login(email, password)
                         await send(.authResponse(.success(user)))
-                    } catch let error as ProductError {
+                    } catch let error as ServiceError {
                         await send(.authResponse(.failure(error)))
                     } catch {
                         await send(.authResponse(.failure(.networkError("Login gagal."))))
@@ -82,7 +82,7 @@ struct AccountFeature {
                 }
 
             case .logoutTapped:
-                productClient.logout()
+                marketplaceClient.logout()
                 state.currentUser = nil
                 state.phase = .loaded
                 state.message = "Logout berhasil."

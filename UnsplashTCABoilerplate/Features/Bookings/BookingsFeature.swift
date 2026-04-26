@@ -13,10 +13,10 @@ struct BookingsFeature {
     enum Action: Equatable {
         case onAppear
         case refresh
-        case bookingsResponse(Result<[BookingItem], ProductError>)
+        case bookingsResponse(Result<[BookingItem], ServiceError>)
     }
 
-    @Dependency(\.productClient) var productClient
+    @Dependency(\.marketplaceClient) var marketplaceClient
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
@@ -25,9 +25,9 @@ struct BookingsFeature {
                 state.phase = .loading
                 return .run { send in
                     do {
-                        let bookings = try await productClient.fetchBookings()
+                        let bookings = try await marketplaceClient.fetchBookings()
                         await send(.bookingsResponse(.success(bookings)))
-                    } catch let error as ProductError {
+                    } catch let error as ServiceError {
                         await send(.bookingsResponse(.failure(error)))
                     } catch {
                         await send(.bookingsResponse(.failure(.networkError("Gagal memuat booking."))))

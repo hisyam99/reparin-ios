@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 struct DashboardPayload: Equatable {
-    let featured: [Product]
+    let featured: [Service]
     let categories: [CategoryItem]
     let providers: [ProviderItem]
 }
@@ -11,7 +11,7 @@ struct DashboardPayload: Equatable {
 struct DashboardFeature {
     @ObservableState
     struct State: Equatable {
-        var featuredProducts: [Product] = []
+        var featuredProducts: [Service] = []
         var categories: [CategoryItem] = []
         var providers: [ProviderItem] = []
         var phase: ViewPhase = .idle
@@ -19,10 +19,10 @@ struct DashboardFeature {
 
     enum Action: Equatable {
         case onAppear
-        case dashboardLoaded(Result<DashboardPayload, ProductError>)
+        case dashboardLoaded(Result<DashboardPayload, ServiceError>)
     }
 
-    @Dependency(\.productClient) var productClient
+    @Dependency(\.marketplaceClient) var marketplaceClient
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
@@ -32,16 +32,16 @@ struct DashboardFeature {
                 state.phase = .loading
                 return .run { @MainActor send in
                     do {
-                        async let services = productClient.fetchProducts(nil, nil, nil)
-                        async let categories = productClient.fetchCategories()
-                        async let providers = productClient.fetchProviders()
+                        async let services = marketplaceClient.fetchServices(nil, nil, nil)
+                        async let categories = marketplaceClient.fetchCategories()
+                        async let providers = marketplaceClient.fetchProviders()
                         let payload = try await DashboardPayload(
                             featured: Array(services.prefix(4)),
                             categories: categories,
                             providers: providers
                         )
                         send(.dashboardLoaded(.success(payload)))
-                    } catch let error as ProductError {
+                    } catch let error as ServiceError {
                         send(.dashboardLoaded(.failure(error)))
                     } catch {
                         send(.dashboardLoaded(.failure(.networkError("Gagal memuat dashboard."))))

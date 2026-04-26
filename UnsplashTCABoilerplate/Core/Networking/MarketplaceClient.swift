@@ -25,24 +25,24 @@ final class AuthTokenStore: @unchecked Sendable {
     }
 }
 
-struct ProductClient {
+struct MarketplaceClient {
     var register: @MainActor @Sendable (_ name: String, _ email: String, _ password: String) async throws -> AppUser
     var login: @MainActor @Sendable (_ email: String, _ password: String) async throws -> AppUser
     var logout: @MainActor @Sendable () -> Void
     var me: @MainActor @Sendable () async throws -> AppUser
     var fetchCategories: @MainActor @Sendable () async throws -> [CategoryItem]
     var fetchProviders: @MainActor @Sendable () async throws -> [ProviderItem]
-    var fetchProducts: @MainActor @Sendable (_ query: String?, _ categoryID: String?, _ city: String?) async throws -> [Product]
-    var fetchProductDetail: @MainActor @Sendable (_ id: String) async throws -> Product
+    var fetchServices: @MainActor @Sendable (_ query: String?, _ categoryID: String?, _ city: String?) async throws -> [Service]
+    var fetchServiceDetail: @MainActor @Sendable (_ id: String) async throws -> Service
     var fetchBookings: @MainActor @Sendable () async throws -> [BookingItem]
     var createBooking: @MainActor @Sendable (_ serviceID: String, _ scheduledAtISO8601: String, _ customerNote: String?) async throws -> BookingItem
     var fetchReviews: @MainActor @Sendable (_ serviceID: String?) async throws -> [ReviewItem]
 }
 
-extension ProductClient: DependencyKey {
-    static let liveValue: ProductClient = {
+extension MarketplaceClient: DependencyKey {
+    static let liveValue: MarketplaceClient = {
         let tokenStore = AuthTokenStore.shared
-        let provider = MoyaProvider<ProductListAPI>(
+        let provider = MoyaProvider<MarketplaceAPI>(
             plugins: [
                 AccessTokenPlugin { _ in tokenStore.token ?? "" },
                 NetworkLoggerPlugin(configuration: .init(logOptions: .verbose))
@@ -54,14 +54,14 @@ extension ProductClient: DependencyKey {
         func ensureSuccess(_ response: Response) throws {
             guard (200..<300).contains(response.statusCode) else {
                 if response.statusCode == 401 {
-                    throw ProductError.unauthorized
+                    throw ServiceError.unauthorized
                 }
                 let body = String(data: response.data, encoding: .utf8) ?? "Unknown error"
-                throw ProductError.networkError("HTTP \(response.statusCode): \(body)")
+                throw ServiceError.networkError("HTTP \(response.statusCode): \(body)")
             }
         }
 
-        return ProductClient(
+        return MarketplaceClient(
             register: { name, email, password in
                 let response = try await provider.asyncRequest(.register(name: name, email: email, password: password))
                 try ensureSuccess(response)
@@ -81,7 +81,7 @@ extension ProductClient: DependencyKey {
             },
             me: {
                 guard let token = tokenStore.token, !token.isEmpty else {
-                    throw ProductError.unauthorized
+                    throw ServiceError.unauthorized
                 }
                 let response = try await provider.asyncRequest(.me)
                 try ensureSuccess(response)
@@ -97,19 +97,19 @@ extension ProductClient: DependencyKey {
                 try ensureSuccess(response)
                 return try decoder.decode([ProviderItem].self, from: response.data)
             },
-            fetchProducts: { query, categoryID, city in
-                let response = try await provider.asyncRequest(.getProducts(query: query, categoryID: categoryID, city: city))
+            fetchServices: { query, categoryID, city in
+                let response = try await provider.asyncRequest(.getServices(query: query, categoryID: categoryID, city: city))
                 try ensureSuccess(response)
-                return try decoder.decode([Product].self, from: response.data)
+                return try decoder.decode([Service].self, from: response.data)
             },
-            fetchProductDetail: { id in
-                let response = try await provider.asyncRequest(.getProductDetail(id: id))
+            fetchServiceDetail: { id in
+                let response = try await provider.asyncRequest(.getServiceDetail(id: id))
                 try ensureSuccess(response)
-                return try decoder.decode(Product.self, from: response.data)
+                return try decoder.decode(Service.self, from: response.data)
             },
             fetchBookings: {
                 guard let token = tokenStore.token, !token.isEmpty else {
-                    throw ProductError.unauthorized
+                    throw ServiceError.unauthorized
                 }
                 let response = try await provider.asyncRequest(.getBookings)
                 try ensureSuccess(response)
@@ -117,7 +117,7 @@ extension ProductClient: DependencyKey {
             },
             createBooking: { serviceID, scheduledAtISO8601, customerNote in
                 guard let token = tokenStore.token, !token.isEmpty else {
-                    throw ProductError.unauthorized
+                    throw ServiceError.unauthorized
                 }
                 let response = try await provider.asyncRequest(
                     .createBooking(serviceID: serviceID, scheduledAtISO8601: scheduledAtISO8601, customerNote: customerNote)
@@ -135,8 +135,8 @@ extension ProductClient: DependencyKey {
 }
 
 extension DependencyValues {
-    var productClient: ProductClient {
-        get { self[ProductClient.self] }
-        set { self[ProductClient.self] = newValue }
+    var marketplaceClient: MarketplaceClient {
+        get { self[MarketplaceClient.self] }
+        set { self[MarketplaceClient.self] = newValue }
     }
 }
