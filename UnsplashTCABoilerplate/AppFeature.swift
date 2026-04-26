@@ -1,5 +1,4 @@
 import ComposableArchitecture
-import Moya
 
 @Reducer
 struct AppFeature {
@@ -21,18 +20,12 @@ struct AppFeature {
         case products
     }
 
-    private let provider: MoyaProvider<ProductAPI>
-
-    init(provider: MoyaProvider<ProductAPI>) {
-        self.provider = provider
-    }
-
     var body: some Reducer<State, Action> {
         Scope(state: \.dashboard, action: \.dashboard) {
-            DashboardFeature(provider: provider)
+            DashboardFeature()
         }
         Scope(state: \.productList, action: \.productList) {
-            ProductListFeature(provider: provider)
+            ProductListFeature()
         }
         Reduce { state, action in
             switch action {

@@ -1,5 +1,4 @@
 import ComposableArchitecture
-import Moya
 import SwiftUI
 
 @main
@@ -10,13 +9,7 @@ struct UnsplashTCABoilerplateApp: App {
                 store: Store(
                     initialState: AppFeature.State()
                 ) {
-                    AppFeature(
-                        provider: MoyaProvider<ProductAPI>(
-                            plugins: [
-                                NetworkLoggerPlugin(configuration: .init(logOptions: .verbose))
-                            ]
-                        )
-                    )
+                    AppFeature()
                 }
             )
         }

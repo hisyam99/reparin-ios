@@ -1,5 +1,5 @@
 import Foundation
-import Moya
+@preconcurrency import Moya
 
 extension MoyaProvider {
     func asyncRequest(_ target: Target) async throws -> Response {

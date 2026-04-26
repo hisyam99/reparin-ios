@@ -1,6 +1,5 @@
 import ComposableArchitecture
 import Foundation
-import Moya
 
 enum ViewPhase: Equatable {
     case idle
@@ -15,7 +14,6 @@ struct ProductListFeature {
     struct State: Equatable {
         var products: [Product] = []
         var page: Int = 1
-        var toastMessage: String?
         var phase: ViewPhase = .idle
         var isPaginating: Bool = false
         var isRequestInFlight: Bool = false
@@ -26,10 +24,9 @@ struct ProductListFeature {
         case loadNextPage
         case refresh
         case productsResponse(Result<[Product], ProductError>)
-        case clearToast
     }
 
-    let provider: MoyaProvider<ProductAPI>
+    @Dependency(\.productClient) var productClient
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
@@ -46,8 +43,7 @@ struct ProductListFeature {
 
                 return .run { @MainActor [page = state.page] send in
                     do {
-                        let response = try await provider.asyncRequest(.getProducts(page: page, limit: 20))
-                        let products = try JSONDecoder().decode([Product].self, from: response.data)
+                        let products = try await productClient.fetchProducts(page, 20)
                         send(.productsResponse(.success(products)))
                     } catch let decodingError as DecodingError {
                         send(.productsResponse(.failure(.decodingError("Decode gagal: \(decodingError.localizedDescription)"))))
@@ -68,7 +64,6 @@ struct ProductListFeature {
                 state.isRequestInFlight = false
                 state.isPaginating = false
                 state.phase = .failed(error.localizedDescription)
-                state.toastMessage = error.localizedDescription
                 return .none
 
             case .loadNextPage:
@@ -86,10 +81,6 @@ struct ProductListFeature {
                     .cancel(id: "ProductListFeature.fetchProducts"),
                     .send(.fetchProducts)
                 )
-
-            case .clearToast:
-                state.toastMessage = nil
-                return .none
             }
         }
     }

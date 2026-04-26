@@ -1,6 +1,5 @@
 import ComposableArchitecture
 import Foundation
-import Moya
 
 @Reducer
 struct DashboardFeature {
@@ -15,7 +14,7 @@ struct DashboardFeature {
         case productsResponse(Result<[Product], ProductError>)
     }
 
-    let provider: MoyaProvider<ProductAPI>
+    @Dependency(\.productClient) var productClient
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
@@ -25,8 +24,7 @@ struct DashboardFeature {
                 state.phase = .loading
                 return .run { @MainActor send in
                     do {
-                        let response = try await provider.asyncRequest(.getProducts(page: 1, limit: 8))
-                        let products = try JSONDecoder().decode([Product].self, from: response.data)
+                        let products = try await productClient.fetchProducts(1, 8)
                         send(.productsResponse(.success(products)))
                     } catch let decodingError as DecodingError {
                         send(.productsResponse(.failure(.decodingError("Decode gagal: \(decodingError.localizedDescription)"))))

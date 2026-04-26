@@ -1,12 +1,12 @@
-internal import Alamofire
+import Alamofire
 import Foundation
-import Moya
+@preconcurrency import Moya
 
-enum ProductAPI {
+enum ProductListAPI {
     case getProducts(page: Int, limit: Int)
 }
 
-extension ProductAPI: TargetType {
+extension ProductListAPI: TargetType {
     var baseURL: URL {
         URL(string: "https://picsum.photos")!
     }

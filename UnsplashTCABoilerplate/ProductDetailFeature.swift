@@ -8,7 +8,7 @@ struct ProductDetailFeature {
     }
 
     enum Action: Equatable {
-        case noop
+        case onAppear
     }
 
     var body: some Reducer<State, Action> {

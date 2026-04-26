@@ -6,58 +6,56 @@ struct DashboardView: View {
     let store: StoreOf<DashboardFeature>
 
     var body: some View {
-        WithPerceptionTracking {
-            NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Welcome back")
-                            .font(.title2.bold())
-                        Text("Temukan visual terbaik untuk project kamu.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Welcome back")
+                        .font(.title2.bold())
+                    Text("Temukan visual terbaik untuk project kamu.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
 
-                        metricsCard
+                    metricsCard
 
-                        Text("Featured Products")
-                            .font(.headline)
+                    Text("Featured Products")
+                        .font(.headline)
 
-                        if store.phase == .loading {
-                            ForEach(0..<2, id: \.self) { _ in
-                                ProductListLoadingView()
-                            }
-                        } else {
-                            ForEach(store.featuredProducts) { product in
-                                HStack(spacing: 12) {
-                                    KFImage(URL(string: product.imageURL))
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fill)
-                                        .frame(width: 80, height: 80)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    if store.phase == .loading {
+                        ForEach(0..<2, id: \.self) { _ in
+                            ProductListLoadingView()
+                        }
+                    } else {
+                        ForEach(store.featuredProducts) { product in
+                            HStack(spacing: 12) {
+                                KFImage(URL(string: product.imageURL))
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 80, height: 80)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                                    VStack(alignment: .leading, spacing: 6) {
-                                        Text(product.title)
-                                            .font(.headline)
-                                        Text(product.price, format: .currency(code: "USD"))
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(.blue)
-                                    }
-
-                                    Spacer()
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text(product.title)
+                                        .font(.headline)
+                                    Text(product.price, format: .currency(code: "USD"))
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.blue)
                                 }
-                                .padding(12)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .fill(Color(.secondarySystemBackground))
-                                )
+
+                                Spacer()
                             }
+                            .padding(12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(Color(.secondarySystemBackground))
+                            )
                         }
                     }
-                    .padding()
                 }
-                .navigationTitle("Dashboard")
-                .task {
-                    store.send(.onAppear)
-                }
+                .padding()
+            }
+            .navigationTitle("Dashboard")
+            .task {
+                store.send(.onAppear)
             }
         }
     }
