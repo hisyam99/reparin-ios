@@ -10,7 +10,7 @@ enum CatalogAPI {
 }
 
 extension CatalogAPI: TargetType {
-    var baseURL: URL { URL(string: "http://127.0.0.1:8081")! }
+    var baseURL: URL { AppConfig.apiBaseURL }
 
     var path: String {
         switch self {
