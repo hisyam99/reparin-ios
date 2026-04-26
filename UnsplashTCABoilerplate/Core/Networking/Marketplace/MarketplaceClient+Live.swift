@@ -2,43 +2,6 @@ import ComposableArchitecture
 import Foundation
 @preconcurrency import Moya
 
-final class AuthTokenStore: @unchecked Sendable {
-    static let shared = AuthTokenStore()
-    private let key = "marketplace.auth.token"
-    private let lock = NSLock()
-
-    var token: String? {
-        get {
-            lock.lock()
-            defer { lock.unlock() }
-            return UserDefaults.standard.string(forKey: key)
-        }
-        set {
-            lock.lock()
-            defer { lock.unlock() }
-            if let newValue, !newValue.isEmpty {
-                UserDefaults.standard.set(newValue, forKey: key)
-            } else {
-                UserDefaults.standard.removeObject(forKey: key)
-            }
-        }
-    }
-}
-
-struct MarketplaceClient {
-    var register: @MainActor @Sendable (_ name: String, _ email: String, _ password: String) async throws -> AppUser
-    var login: @MainActor @Sendable (_ email: String, _ password: String) async throws -> AppUser
-    var logout: @MainActor @Sendable () -> Void
-    var me: @MainActor @Sendable () async throws -> AppUser
-    var fetchCategories: @MainActor @Sendable () async throws -> [CategoryItem]
-    var fetchProviders: @MainActor @Sendable () async throws -> [ProviderItem]
-    var fetchServices: @MainActor @Sendable (_ query: String?, _ categoryID: String?, _ city: String?) async throws -> [Service]
-    var fetchServiceDetail: @MainActor @Sendable (_ id: String) async throws -> Service
-    var fetchBookings: @MainActor @Sendable () async throws -> [BookingItem]
-    var createBooking: @MainActor @Sendable (_ serviceID: String, _ scheduledAtISO8601: String, _ customerNote: String?) async throws -> BookingItem
-    var fetchReviews: @MainActor @Sendable (_ serviceID: String?) async throws -> [ReviewItem]
-}
-
 extension MarketplaceClient: DependencyKey {
     static let liveValue: MarketplaceClient = {
         let tokenStore = AuthTokenStore.shared
@@ -132,11 +95,4 @@ extension MarketplaceClient: DependencyKey {
             }
         )
     }()
-}
-
-extension DependencyValues {
-    var marketplaceClient: MarketplaceClient {
-        get { self[MarketplaceClient.self] }
-        set { self[MarketplaceClient.self] = newValue }
-    }
 }
