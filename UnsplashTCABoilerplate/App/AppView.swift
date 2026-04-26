@@ -13,25 +13,47 @@ struct AppView: View {
         ) {
             DashboardView(
                 store: store.scope(
-                    state: \.dashboard,
-                    action: \.dashboard
+                    state: \.home,
+                    action: \.home
                 )
             )
             .tabItem {
-                Label("Dashboard", systemImage: "square.grid.2x2")
+                Label("Home", systemImage: "house")
             }
-            .tag(AppFeature.Tab.dashboard)
+            .tag(AppFeature.Tab.home)
 
             ProductListView(
                 store: store.scope(
-                    state: \.productList,
-                    action: \.productList
+                    state: \.services,
+                    action: \.services
                 )
             )
             .tabItem {
                 Label("Services", systemImage: "wrench.and.screwdriver")
             }
             .tag(AppFeature.Tab.services)
+
+            BookingsView(
+                store: store.scope(
+                    state: \.bookings,
+                    action: \.bookings
+                )
+            )
+            .tabItem {
+                Label("Bookings", systemImage: "calendar.badge.clock")
+            }
+            .tag(AppFeature.Tab.bookings)
+
+            AccountView(
+                store: store.scope(
+                    state: \.account,
+                    action: \.account
+                )
+            )
+            .tabItem {
+                Label("Account", systemImage: "person.crop.circle")
+            }
+            .tag(AppFeature.Tab.account)
         }
     }
 }

@@ -1405,15 +1405,6 @@
                   moduleName = "iTunesStore"
                   usesParentBreakpointCondition = "Yes">
                </Location>
-               <Location
-                  uuid = "872DF354-6D16-401F-9791-C9236D6B54C3 - 8c0ea55c4f915f22"
-                  shouldBeEnabled = "No"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "-[DDOperation main]"
-                  moduleName = "DataDetectorsUI"
-                  usesParentBreakpointCondition = "Yes">
-               </Location>
             </Locations>
          </BreakpointContent>
       </BreakpointProxy>

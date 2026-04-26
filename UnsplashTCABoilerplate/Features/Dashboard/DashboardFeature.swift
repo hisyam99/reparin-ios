@@ -14,26 +14,12 @@ struct DashboardFeature {
         var featuredProducts: [Product] = []
         var categories: [CategoryItem] = []
         var providers: [ProviderItem] = []
-        var bookings: [BookingItem] = []
-        var me: AppUser?
         var phase: ViewPhase = .idle
-        var email: String = ""
-        var password: String = ""
-        var name: String = ""
-        var authMessage: String?
     }
 
     enum Action: Equatable {
         case onAppear
         case dashboardLoaded(Result<DashboardPayload, ProductError>)
-        case bookingsLoaded(Result<[BookingItem], ProductError>)
-        case emailChanged(String)
-        case passwordChanged(String)
-        case nameChanged(String)
-        case registerTapped
-        case loginTapped
-        case logoutTapped
-        case authFinished(Result<AppUser, ProductError>)
     }
 
     @Dependency(\.productClient) var productClient
@@ -67,89 +53,10 @@ struct DashboardFeature {
                 state.featuredProducts = data.featured
                 state.categories = data.categories
                 state.providers = data.providers
-                return .run { @MainActor send in
-                    do {
-                        _ = try await productClient.me()
-                        let bookings = try await productClient.fetchBookings()
-                        send(.bookingsLoaded(.success(bookings)))
-                    } catch let error as ProductError {
-                        send(.bookingsLoaded(.failure(error)))
-                    } catch {
-                        send(.bookingsLoaded(.failure(.networkError("Gagal memuat booking."))))
-                    }
-                }
+                return .none
 
             case .dashboardLoaded(.failure):
                 state.phase = .failed("Dashboard gagal dimuat.")
-                return .none
-
-            case let .bookingsLoaded(.success(bookings)):
-                state.bookings = bookings
-                return .none
-
-            case .bookingsLoaded(.failure):
-                state.bookings = []
-                return .none
-
-            case let .emailChanged(value):
-                state.email = value
-                return .none
-
-            case let .passwordChanged(value):
-                state.password = value
-                return .none
-
-            case let .nameChanged(value):
-                state.name = value
-                return .none
-
-            case .registerTapped:
-                return .run { [name = state.name, email = state.email, password = state.password] send in
-                    do {
-                        let user = try await productClient.register(name, email, password)
-                        await send(.authFinished(.success(user)))
-                    } catch let error as ProductError {
-                        await send(.authFinished(.failure(error)))
-                    } catch {
-                        await send(.authFinished(.failure(.networkError("Register gagal."))))
-                    }
-                }
-
-            case .loginTapped:
-                return .run { [email = state.email, password = state.password] send in
-                    do {
-                        let user = try await productClient.login(email, password)
-                        await send(.authFinished(.success(user)))
-                    } catch let error as ProductError {
-                        await send(.authFinished(.failure(error)))
-                    } catch {
-                        await send(.authFinished(.failure(.networkError("Login gagal."))))
-                    }
-                }
-
-            case .logoutTapped:
-                productClient.logout()
-                state.me = nil
-                state.bookings = []
-                state.authMessage = "Berhasil logout."
-                return .none
-
-            case let .authFinished(.success(user)):
-                state.me = user
-                state.authMessage = "Halo, \(user.name)."
-                return .run { send in
-                    do {
-                        let bookings = try await productClient.fetchBookings()
-                        await send(.bookingsLoaded(.success(bookings)))
-                    } catch let error as ProductError {
-                        await send(.bookingsLoaded(.failure(error)))
-                    } catch {
-                        await send(.bookingsLoaded(.failure(.networkError("Gagal memuat booking."))))
-                    }
-                }
-
-            case let .authFinished(.failure(error)):
-                state.authMessage = error.localizedDescription
                 return .none
             }
         }

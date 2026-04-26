@@ -19,68 +19,6 @@ struct DashboardView: View {
                     .padding(.vertical, AppSpacing.xs)
                 }
 
-                Section("Akun Customer") {
-                    VStack(spacing: AppSpacing.sm) {
-                        TextField(
-                            "Nama",
-                            text: Binding(
-                                get: { store.name },
-                                set: { store.send(.nameChanged($0)) }
-                            )
-                        )
-                        .textFieldStyle(.roundedBorder)
-
-                        TextField(
-                            "Email",
-                            text: Binding(
-                                get: { store.email },
-                                set: { store.send(.emailChanged($0)) }
-                            )
-                        )
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.emailAddress)
-                        .textFieldStyle(.roundedBorder)
-
-                        SecureField(
-                            "Password",
-                            text: Binding(
-                                get: { store.password },
-                                set: { store.send(.passwordChanged($0)) }
-                            )
-                        )
-                        .textFieldStyle(.roundedBorder)
-
-                        HStack {
-                            Button("Register") {
-                                store.send(.registerTapped)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            Button("Login") {
-                                store.send(.loginTapped)
-                            }
-                            .buttonStyle(.bordered)
-                            Button("Logout") {
-                                store.send(.logoutTapped)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-
-                        if let me = store.me {
-                            Text("Login sebagai: \(me.name) (\(me.email))")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        if let authMessage = store.authMessage {
-                            Text(authMessage)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
-                    .padding(.vertical, AppSpacing.xxs)
-                }
-
                 Section("Overview") {
                     metricsCard
                 }
@@ -108,23 +46,6 @@ struct DashboardView: View {
                                         .foregroundStyle(.secondary)
                                         .lineLimit(2)
                                 }
-                            }
-                            .padding(.vertical, AppSpacing.xxs)
-                        }
-                    }
-                }
-
-                if !store.bookings.isEmpty {
-                    Section("Booking Saya") {
-                        ForEach(store.bookings.prefix(5)) { booking in
-                            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                                Text(booking.service.title)
-                                    .font(.headline)
-                                Text("Status: \(booking.status)")
-                                    .font(.subheadline)
-                                Text("Jadwal: \(booking.scheduledAt)")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
                             }
                             .padding(.vertical, AppSpacing.xxs)
                         }
