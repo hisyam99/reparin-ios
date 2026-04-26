@@ -21,24 +21,25 @@ Tambahkan package berikut di Xcode (`File > Add Package Dependencies...`):
 - `https://github.com/Moya/Moya`
 - `https://github.com/onevcat/Kingfisher`
 
-## Struktur File
+## Struktur Folder (Modern)
 
-Simpan file source pada target app:
+Simpan file source pada target app dengan grouping berikut:
 
-- `UnsplashTCABoilerplateApp.swift`
-- `AppFeature.swift`
-- `AppView.swift`
-- `DashboardFeature.swift`
-- `DashboardView.swift`
-- `PhotoListModel.swift`
-- `PhotoListAPI.swift`
-- `ProductDetailFeature.swift`
-- `ProductDetailView.swift`
-- `Moya+Async.swift`
-- `PhotoListFeature.swift`
-- `PhotoListView.swift`
-- `PhotoListLoadingView.swift`
-- `ShimmerViewModifier.swift`
+- `App/UnsplashTCABoilerplateApp.swift`
+- `App/AppFeature.swift`
+- `App/AppView.swift`
+- `Features/Dashboard/DashboardFeature.swift`
+- `Features/Dashboard/DashboardView.swift`
+- `Features/ProductList/ProductListFeature.swift`
+- `Features/ProductList/ProductListView.swift`
+- `Features/ProductList/ProductListLoadingView.swift`
+- `Features/ProductDetail/ProductDetailFeature.swift`
+- `Features/ProductDetail/ProductDetailView.swift`
+- `Core/Models/Product.swift`
+- `Core/Networking/ProductListAPI.swift`
+- `Core/Networking/ProductClient.swift`
+- `Core/Networking/MoyaProvider+Async.swift`
+- `Shared/UI/ShimmerViewModifier.swift`
 
 ## Catatan SwiftUI docs (via MCP sosumi)
 
