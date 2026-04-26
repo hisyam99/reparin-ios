@@ -96,7 +96,16 @@ extension ProductListAPI: TargetType {
     }
 
     var headers: [String: String]? {
-        ["Content-Type": "application/json"]
+        var headers: [String: String] = ["Content-Type": "application/json"]
+        switch self {
+        case .me, .getBookings, .createBooking:
+            if let token = AuthTokenStore.shared.token, !token.isEmpty {
+                headers["Authorization"] = "Bearer \(token)"
+            }
+        default:
+            break
+        }
+        return headers
     }
 
     var sampleData: Data {

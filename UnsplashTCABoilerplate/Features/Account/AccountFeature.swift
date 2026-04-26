@@ -105,8 +105,10 @@ struct AccountFeature {
                 return .none
 
             case .meResponse(.failure):
-                state.currentUser = nil
                 state.phase = .loaded
+                if state.currentUser == nil {
+                    state.message = "Belum login."
+                }
                 return .none
             }
         }

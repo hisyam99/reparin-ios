@@ -16,7 +16,11 @@ final class AuthTokenStore: @unchecked Sendable {
         set {
             lock.lock()
             defer { lock.unlock() }
-            UserDefaults.standard.set(newValue, forKey: key)
+            if let newValue, !newValue.isEmpty {
+                UserDefaults.standard.set(newValue, forKey: key)
+            } else {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
         }
     }
 }
@@ -76,6 +80,9 @@ extension ProductClient: DependencyKey {
                 tokenStore.token = nil
             },
             me: {
+                guard let token = tokenStore.token, !token.isEmpty else {
+                    throw ProductError.unauthorized
+                }
                 let response = try await provider.asyncRequest(.me)
                 try ensureSuccess(response)
                 return try decoder.decode(AppUser.self, from: response.data)
@@ -101,11 +108,17 @@ extension ProductClient: DependencyKey {
                 return try decoder.decode(Product.self, from: response.data)
             },
             fetchBookings: {
+                guard let token = tokenStore.token, !token.isEmpty else {
+                    throw ProductError.unauthorized
+                }
                 let response = try await provider.asyncRequest(.getBookings)
                 try ensureSuccess(response)
                 return try decoder.decode([BookingItem].self, from: response.data)
             },
             createBooking: { serviceID, scheduledAtISO8601, customerNote in
+                guard let token = tokenStore.token, !token.isEmpty else {
+                    throw ProductError.unauthorized
+                }
                 let response = try await provider.asyncRequest(
                     .createBooking(serviceID: serviceID, scheduledAtISO8601: scheduledAtISO8601, customerNote: customerNote)
                 )
