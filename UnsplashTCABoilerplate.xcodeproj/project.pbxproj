@@ -6,6 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5A9A55F72F9E3DFF0033043D /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = 5A9A55F62F9E3DFF0033043D /* ComposableArchitecture */; };
+		5A9A55FB2F9E3E470033043D /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 5A9A55FA2F9E3E470033043D /* Kingfisher */; };
+		5A9A55FC2F9E4A110033043D /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 5A9A55FF2F9E4A110033043D /* Alamofire */; };
+		5A9A56012F9E4C230033043D /* Moya in Frameworks */ = {isa = PBXBuildFile; productRef = 5A9A56022F9E4C230033043D /* Moya */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		5A9A55E72F9E3D9E0033043D /* UnsplashTCABoilerplate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UnsplashTCABoilerplate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +30,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A9A55FC2F9E4A110033043D /* Alamofire in Frameworks */,
+				5A9A56012F9E4C230033043D /* Moya in Frameworks */,
+				5A9A55FB2F9E3E470033043D /* Kingfisher in Frameworks */,
+				5A9A55F72F9E3DFF0033043D /* ComposableArchitecture in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +76,10 @@
 			);
 			name = UnsplashTCABoilerplate;
 			packageProductDependencies = (
+				5A9A55FF2F9E4A110033043D /* Alamofire */,
+				5A9A55F62F9E3DFF0033043D /* ComposableArchitecture */,
+				5A9A55FA2F9E3E470033043D /* Kingfisher */,
+				5A9A56022F9E4C230033043D /* Moya */,
 			);
 			productName = UnsplashTCABoilerplate;
 			productReference = 5A9A55E72F9E3D9E0033043D /* UnsplashTCABoilerplate.app */;
@@ -94,6 +109,12 @@
 			);
 			mainGroup = 5A9A55DE2F9E3D9E0033043D;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5A9A55FE2F9E4A110033043D /* XCRemoteSwiftPackageReference "Alamofire" */,
+				5A9A55F52F9E3DFF0033043D /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
+				5A9A55F82F9E3E2A0033043D /* XCRemoteSwiftPackageReference "Moya" */,
+				5A9A55F92F9E3E470033043D /* XCRemoteSwiftPackageReference "Kingfisher" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5A9A55E82F9E3D9E0033043D /* Products */;
 			projectDirPath = "";
@@ -251,6 +272,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = WP99VBV7FN;
@@ -332,6 +355,64 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5A9A55F52F9E3DFF0033043D /* XCRemoteSwiftPackageReference "swift-composable-architecture" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-composable-architecture";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.25.5;
+			};
+		};
+		5A9A55F82F9E3E2A0033043D /* XCRemoteSwiftPackageReference "Moya" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Moya/Moya";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 15.0.3;
+			};
+		};
+		5A9A55F92F9E3E470033043D /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.8.1;
+			};
+		};
+		5A9A55FE2F9E4A110033043D /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5A9A55F62F9E3DFF0033043D /* ComposableArchitecture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A9A55F52F9E3DFF0033043D /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
+			productName = ComposableArchitecture;
+		};
+		5A9A55FA2F9E3E470033043D /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A9A55F92F9E3E470033043D /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		5A9A55FF2F9E4A110033043D /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A9A55FE2F9E4A110033043D /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		5A9A56022F9E4C230033043D /* Moya */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A9A55F82F9E3E2A0033043D /* XCRemoteSwiftPackageReference "Moya" */;
+			productName = Moya;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5A9A55DF2F9E3D9E0033043D /* Project object */;
 }
