@@ -55,10 +55,7 @@ struct ServiceListView: View {
                 switch store.phase {
                 case .idle, .loading:
                     Section {
-                        ForEach(0..<5, id: \.self) { _ in
-                            ServiceListLoadingView()
-                                .listRowSeparator(.hidden)
-                        }
+                        LoadingSectionView(rows: 5)
                     }
                 case .loaded:
                     Section("Layanan Tersedia") {
@@ -104,20 +101,11 @@ struct ServiceListView: View {
                     }
                 case let .failed(error):
                     Section {
-                        VStack(spacing: AppSpacing.sm) {
-                            Text("Oops, terjadi error.")
-                                .font(.headline)
-                            Text(error)
-                                .foregroundStyle(.red)
-                                .multilineTextAlignment(.center)
-                            Button("Coba Lagi") {
-                                store.send(.fetchServices)
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                        .padding(.vertical, AppSpacing.md)
-                        .frame(maxWidth: .infinity)
-                        .listRowSeparator(.hidden)
+                        ErrorStateSectionView(
+                            message: error,
+                            retryTitle: "Coba Lagi",
+                            onRetry: { store.send(.fetchServices) }
+                        )
                     }
                 }
             }

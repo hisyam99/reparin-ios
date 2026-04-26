@@ -8,17 +8,13 @@ struct BookingsView: View {
         NavigationStack {
             List {
                 if store.phase == .loading {
-                    ForEach(0..<3, id: \.self) { _ in
-                        ServiceListLoadingView()
-                            .listRowSeparator(.hidden)
-                    }
+                    LoadingSectionView(rows: 3)
                 } else if store.items.isEmpty {
-                    ContentUnavailableView(
-                        "Belum ada booking",
+                    EmptyStateSectionView(
+                        title: "Belum ada booking",
                         systemImage: "calendar.badge.exclamationmark",
-                        description: Text("Lakukan booking dari halaman detail service.")
+                        description: "Lakukan booking dari halaman detail service."
                     )
-                    .listRowSeparator(.hidden)
                 } else {
                     ForEach(store.items) { item in
                         VStack(alignment: .leading, spacing: AppSpacing.xs) {
