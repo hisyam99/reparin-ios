@@ -21,7 +21,7 @@ Tambahkan package berikut di Xcode (`File > Add Package Dependencies...`):
 - `https://github.com/Moya/Moya`
 - `https://github.com/onevcat/Kingfisher`
 
-## Struktur Folder (Modern)
+## Struktur Folder
 
 Simpan file source pada target app dengan grouping berikut:
 
