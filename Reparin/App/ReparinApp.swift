@@ -2,7 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 
 @main
-struct UnsplashTCABoilerplateApp: App {
+struct ReparinApp: App {
     var body: some Scene {
         WindowGroup {
             AppView(

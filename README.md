@@ -1,4 +1,4 @@
-# Unsplash TCA Product App (SwiftUI Latest)
+# Reparin App
 
 Boilerplate SwiftUI app dengan arsitektur multi page:
 
@@ -25,7 +25,7 @@ Tambahkan package berikut di Xcode (`File > Add Package Dependencies...`):
 
 Simpan file source pada target app dengan grouping berikut:
 
-- `App/UnsplashTCABoilerplateApp.swift`
+- `App/ReparinApp.swift`
 - `App/AppFeature.swift`
 - `App/AppView.swift`
 - `Features/Dashboard/DashboardFeature.swift`
@@ -41,7 +41,7 @@ Simpan file source pada target app dengan grouping berikut:
 - `Core/Networking/MoyaProvider+Async.swift`
 - `Shared/UI/ShimmerViewModifier.swift`
 
-## Catatan SwiftUI docs (via MCP sosumi)
+## Catatan SwiftUI docs
 
 Struktur navigasi disesuaikan dengan dokumentasi Apple terbaru untuk:
 
