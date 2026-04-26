@@ -11,7 +11,7 @@ struct DashboardView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                        Text("Gadget Service Marketplace")
+                        Text("Reparin")
                             .font(.title2.weight(.bold))
                         Text("Cari jasa service phone, laptop, gadget, dan device lain dalam satu aplikasi.")
                             .font(.subheadline)
