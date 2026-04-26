@@ -18,7 +18,7 @@ struct ProductListView: View {
                 case .loaded:
                     ForEach(store.products) { product in
                         NavigationLink(value: product) {
-                            VStack(alignment: .leading, spacing: 10) {
+                            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                                 KFImage(URL(string: product.imageURL))
                                     .setProcessor(DownsamplingImageProcessor(size: CGSize(width: 1024, height: 200)))
                                     .resizable()
@@ -34,19 +34,20 @@ struct ProductListView: View {
                                     .aspectRatio(contentMode: .fill)
                                     .frame(height: 200)
                                     .clipped()
-                                    .cornerRadius(8)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
 
                                 Text(product.title)
                                     .font(.headline)
                                 Text(product.subtitle)
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
+                                    .lineLimit(2)
                                 Text(product.price, format: .currency(code: "USD"))
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.blue)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.secondary)
                             }
+                            .padding(.vertical, AppSpacing.xs)
                         }
-                        .padding(.vertical, 6)
                         .listRowSeparator(.hidden)
                         .onAppear {
                             if product.id == store.products.last?.id {
@@ -65,7 +66,7 @@ struct ProductListView: View {
                     }
 
                 case let .failed(error):
-                    VStack(spacing: 12) {
+                    VStack(spacing: AppSpacing.sm) {
                         Text("Oops, terjadi error.")
                             .font(.headline)
                         Text(error)
@@ -76,13 +77,13 @@ struct ProductListView: View {
                         }
                         .buttonStyle(.borderedProminent)
                     }
+                    .padding(.vertical, AppSpacing.md)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 24)
                     .listRowSeparator(.hidden)
                 }
             }
-            .listStyle(.plain)
             .navigationTitle("Products")
+            .listStyle(.plain)
             .task {
                 if store.products.isEmpty {
                     store.send(.fetchProducts)

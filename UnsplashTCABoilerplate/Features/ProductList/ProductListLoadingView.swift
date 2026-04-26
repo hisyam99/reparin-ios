@@ -2,11 +2,11 @@ import SwiftUI
 
 struct ProductListLoadingView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
             Rectangle()
                 .fill(Color.gray.opacity(0.3))
                 .frame(height: 200)
-                .cornerRadius(8)
+                .cornerRadius(10)
                 .shimmer()
 
             RoundedRectangle(cornerRadius: 4)
@@ -14,6 +14,6 @@ struct ProductListLoadingView: View {
                 .frame(width: 140, height: 16)
                 .shimmer()
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, AppSpacing.xs)
     }
 }

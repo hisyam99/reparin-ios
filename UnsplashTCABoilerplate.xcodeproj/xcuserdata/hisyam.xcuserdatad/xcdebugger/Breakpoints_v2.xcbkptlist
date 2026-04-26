@@ -15,20 +15,6 @@
             moduleName = "">
             <Locations>
                <Location
-                  uuid = "872DF354-6D16-401F-9791-C9236D6B54C3 - 2cc17b269930a835"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "main"
-                  moduleName = "UnsplashTCABoilerplate.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/hisyam/Documents/ADA/MONTHLY_GOALS/UnsplashTCABoilerplate/UnsplashTCABoilerplate/UnsplashTCABoilerplateApp.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "0"
-                  endingLineNumber = "0">
-               </Location>
-               <Location
                   uuid = "872DF354-6D16-401F-9791-C9236D6B54C3 - d672edd3cf0319bf"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"

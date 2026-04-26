@@ -7,53 +7,52 @@ struct DashboardView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Welcome back")
-                        .font(.title2.bold())
-                    Text("Temukan visual terbaik untuk project kamu.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                        Text("Welcome back")
+                            .font(.title2.weight(.bold))
+                        Text("Temukan visual terbaik untuk project kamu.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, AppSpacing.xs)
+                }
 
+                Section("Overview") {
                     metricsCard
+                }
 
-                    Text("Featured Products")
-                        .font(.headline)
-
+                Section("Featured Products") {
                     if store.phase == .loading {
                         ForEach(0..<2, id: \.self) { _ in
                             ProductListLoadingView()
                         }
                     } else {
                         ForEach(store.featuredProducts) { product in
-                            HStack(spacing: 12) {
+                            HStack(spacing: AppSpacing.sm) {
                                 KFImage(URL(string: product.imageURL))
                                     .resizable()
                                     .aspectRatio(contentMode: .fill)
-                                    .frame(width: 80, height: 80)
+                                    .frame(width: 72, height: 72)
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                                VStack(alignment: .leading, spacing: 6) {
+                                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(product.title)
                                         .font(.headline)
+                                        .lineLimit(1)
                                     Text(product.price, format: .currency(code: "USD"))
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.blue)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.secondary)
                                 }
-
-                                Spacer()
                             }
-                            .padding(12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .fill(Color(.secondarySystemBackground))
-                            )
+                            .padding(.vertical, AppSpacing.xxs)
                         }
                     }
                 }
-                .padding()
             }
             .navigationTitle("Dashboard")
+            .listStyle(.insetGrouped)
             .task {
                 store.send(.onAppear)
             }
@@ -61,7 +60,7 @@ struct DashboardView: View {
     }
 
     private var metricsCard: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             dashboardMetric(title: "Products", value: "\(store.featuredProducts.count)")
             dashboardMetric(title: "Category", value: "Visual")
             dashboardMetric(title: "Status", value: store.phase == .loaded ? "Online" : "Syncing")
@@ -77,10 +76,6 @@ struct DashboardView: View {
                 .font(.headline)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.secondarySystemBackground))
-        )
+        .padding(.vertical, AppSpacing.xxs)
     }
 }
